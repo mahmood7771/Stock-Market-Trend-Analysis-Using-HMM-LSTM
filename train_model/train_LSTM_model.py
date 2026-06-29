@@ -5,6 +5,8 @@ from dataset_code.pred_proba_GMM import pred_proba_GMM
 from dataset_code.combine import combine
 from dataset_code.pred_proba_XGB import pred_proba_XGB
 from train_model.LSTM import self_LSTM
+from config import SAVE_DIR
+import os
 
 
 def train_LSTM_model():
@@ -22,13 +24,13 @@ def train_LSTM_model():
     # 1 by GMM_HMM
     # 1.1 hangqing
     solved_dataset1, allow_flag1 = HMM_hangqing.solve_on_raw_data(dataset, lengths, feature_col)
-    model = pickle.load(open('C:/Users/Administrator/Desktop/HMM_program/save/hangqing_GMM_HMM_model.pkl', 'rb'))
+    model = pickle.load(open(os.path.join(SAVE_DIR, 'hangqing_GMM_HMM_model.pkl'), 'rb'))
     pred_proba1 = pred_proba_GMM(model, solved_dataset1, allow_flag1, lengths)
 
     # 1.2 duoyinzi
     pred_proba2 = []
     allow_flag2 = []
-    model = pickle.load(open('C:/Users/Administrator/Desktop/HMM_program/save/duoyinzi_GMM_HMM_model.pkl', 'rb'))
+    model = pickle.load(open(os.path.join(SAVE_DIR, 'duoyinzi_GMM_HMM_model.pkl'), 'rb'))
     for i in range(len(feature_col_duoyinzi)):
         temp_solved_dataset, temp_allow_flag = HMM_duoyinzi.solve_on_raw_data(dataset, lengths, feature_col, feature_col_duoyinzi[i])
         temp_model = model[i]
@@ -45,14 +47,14 @@ def train_LSTM_model():
     # 2 by XGB_HMM
     # 2.1 hangqing
     solved_dataset1, allow_flag1 = HMM_hangqing.solve_on_raw_data(dataset, lengths, feature_col)
-    temp = pickle.load(open('C:/Users/Administrator/Desktop/HMM_program/save/hangqing_XGB_HMM_model.pkl', 'rb'))
+    temp = pickle.load(open(os.path.join(SAVE_DIR, 'hangqing_XGB_HMM_model.pkl'), 'rb'))
     A, model, pi = temp[0], temp[1], temp[2]
     pred_proba1 = pred_proba_XGB(A, model, pi, solved_dataset1, allow_flag1, lengths)
 
     # 2.2 duoyinzi
     pred_proba2 = []
     allow_flag2 = []
-    model = pickle.load(open('C:/Users/Administrator/Desktop/HMM_program/save/duoyinzi_XGB_HMM_model.pkl', 'rb'))
+    model = pickle.load(open(os.path.join(SAVE_DIR, 'duoyinzi_XGB_HMM_model.pkl'), 'rb'))
     for i in range(len(feature_col_duoyinzi)):
         temp_solved_dataset, temp_allow_flag = HMM_duoyinzi.solve_on_raw_data(dataset, lengths, feature_col, feature_col_duoyinzi[i])
         temp_A, temp_model, temp_pi = model[i][0], model[i][1], model[i][2]

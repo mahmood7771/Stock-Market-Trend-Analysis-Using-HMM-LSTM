@@ -6,6 +6,7 @@ from train_model.XGB_HMM import XGB_HMM
 import pickle
 from dataset_code import HMM_duoyinzi, HMM_hangqing
 import os
+from config import SAVE_DIR
 
 
 def train_HMM_model(n_states):
@@ -13,7 +14,7 @@ def train_HMM_model(n_states):
 
     # 1 hangqing
     # 1.1 generate the hangqing dataset
-    if not (os.path.exists('C:/Users/Administrator/Desktop/HMM_program/save/hangqing_GMM_HMM_model.pkl') and os.path.exists('C:/Users/Administrator/Desktop/HMM_program/save/hangqing_XGB_HMM_model.pkl')):
+    if not (os.path.exists(os.path.join(SAVE_DIR, 'hangqing_GMM_HMM_model.pkl')) and os.path.exists(os.path.join(SAVE_DIR, 'hangqing_XGB_HMM_model.pkl'))):
         feature_col = ['preClosePrice', 'openPrice', 'closePrice', 'turnoverVol', 'highestPrice', 'lowestPrice']
         dataset, label, lengths, col_nan_record = form_raw_dataset(feature_col, label_length=5)
         solved_dataset, allow_flag = HMM_hangqing.solve_on_raw_data(dataset, lengths, feature_col)
@@ -23,16 +24,16 @@ def train_HMM_model(n_states):
         # 1.2 train and save the GMM_HMM model
         print('training hangqing GMM_HMM model...')
         temp = GMM_HMM(X_train, lengths_train, n_states, 'diag', 1000, True)
-        pickle.dump(temp, open('C:/Users/Administrator/Desktop/HMM_program/save/hangqing_GMM_HMM_model.pkl', 'wb'))
+        pickle.dump(temp, open(os.path.join(SAVE_DIR, 'hangqing_GMM_HMM_model.pkl'), 'wb'))
 
         # 1.3 train and save the XGB_HMM model
         print('training hangqing XGB_HMM model...')
         A, xgb_model, pi = XGB_HMM(X_train, lengths_train)
-        pickle.dump([A, xgb_model, pi], open('C:/Users/Administrator/Desktop/HMM_program/save/hangqing_XGB_HMM_model.pkl', 'wb'))
+        pickle.dump([A, xgb_model, pi], open(os.path.join(SAVE_DIR, 'hangqing_XGB_HMM_model.pkl'), 'wb'))
 
     # 2 duoyinzi
     print('training duoyinzi...')
-    if not (os.path.exists('C:/Users/Administrator/Desktop/HMM_program/save/duoyinzi_GMM_HMM_model.pkl') and os.path.exists('C:/Users/Administrator/Desktop/HMM_program/save/duoyinzi_XGB_HMM_model.pkl')):
+    if not (os.path.exists(os.path.join(SAVE_DIR, 'duoyinzi_GMM_HMM_model.pkl')) and os.path.exists(os.path.join(SAVE_DIR, 'duoyinzi_XGB_HMM_model.pkl'))):
         score, feature_name = HMM_duoyinzi.load_duoyinzi_single_score()
         feature_col_duoyinzi = HMM_duoyinzi.type_filter(score, feature_name, 0.1)  # there are 7 kinds of duoyinzi
         GMM_model_list = []
@@ -45,12 +46,12 @@ def train_HMM_model(n_states):
             print(dataset.shape[0])
             solved_dataset, allow_flag = HMM_duoyinzi.solve_on_raw_data(dataset, lengths, feature_col, feature_col)
             X_train, label_train, lengths_train = form_model_dataset(solved_dataset, label, allow_flag, lengths)
-            pickle.dump([X_train, lengths_train], open('C:/Users/Administrator/Desktop/HMM_program/save/temp.pkl', 'wb'))
+            pickle.dump([X_train, lengths_train], open(os.path.join(SAVE_DIR, 'temp.pkl'), 'wb'))
             X_train = solve_on_outlier(X_train, lengths_train)
 
             # 2.2 train and record the GMM_HMM model
             print('training duoyinzi GMM_HMM model %s...' % (i+1))
-            pickle.dump([X_train, lengths_train], open('C:/Users/Administrator/Desktop/HMM_program/save/temp1.pkl', 'wb'))
+            pickle.dump([X_train, lengths_train], open(os.path.join(SAVE_DIR, 'temp1.pkl'), 'wb'))
             print(X_train.shape[0])
             print(sum(lengths_train))
             temp = GMM_HMM(X_train, lengths_train, n_states, 'diag', 1000, True)
@@ -62,5 +63,5 @@ def train_HMM_model(n_states):
             XGB_model_list.append([A, xgb_model, pi])
 
         # 2.4 save the model
-        pickle.dump(GMM_model_list, open('C:/Users/Administrator/Desktop/HMM_program/save/duoyinzi_GMM_HMM_model.pkl', 'wb'))
-        pickle.dump(XGB_model_list, open('C:/Users/Administrator/Desktop/HMM_program/save/duoyinzi_XGB_HMM_model.pkl', 'wb'))
+        pickle.dump(GMM_model_list, open(os.path.join(SAVE_DIR, 'duoyinzi_GMM_HMM_model.pkl'), 'wb'))
+        pickle.dump(XGB_model_list, open(os.path.join(SAVE_DIR, 'duoyinzi_XGB_HMM_model.pkl'), 'wb'))

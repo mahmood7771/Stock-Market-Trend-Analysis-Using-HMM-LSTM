@@ -18,6 +18,8 @@ from public_tool.random_cut import random_cut
 from public_tool.form_accuracy import form_accuracy
 from keras.models import load_model
 import pickle
+from config import SAVE_DIR, SEED
+import os
 
 
 def form_LSTM_dataset(X, y, lengths, T):
@@ -68,7 +70,7 @@ def self_LSTM(X, y, lengths, file_name):
     y_LSTM = lb.fit_transform(y_LSTM)
 
     # random cut
-    X_train, y_train, X_valid, y_valid = random_cut(X_LSTM, y_LSTM, 5)
+    X_train, y_train, X_valid, y_valid = random_cut(X_LSTM, y_LSTM, 5, seed=SEED)
     X_train, y_train = bagging_balance_weight(X_train, y_train)
 
     # creat and fit model
@@ -107,7 +109,7 @@ def self_LSTM(X, y, lengths, file_name):
     print('train    ', form_accuracy(X_train, y_train, model))
     print('valid   ', form_accuracy(X_valid, y_valid, model))
 
-    mms_file_name = 'C:/Users/Administrator/Desktop/HMM_program/save' + file_name + '_mms.pkl'
+    mms_file_name = os.path.join(SAVE_DIR, f"{file_name}_mms.pkl")
     pickle.dump(mms, open(mms_file_name, 'wb'))
-    model_file_name = 'C:/Users/Administrator/Desktop/HMM_program/save' + file_name + '_model.h5'
+    model_file_name = os.path.join(SAVE_DIR, f"{file_name}_model.h5")
     model.save(model_file_name)
